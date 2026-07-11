@@ -1,0 +1,42 @@
+services:
+  # O Broker MQTT (Mosquitto)
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: meu_broker_mqtt
+    ports:
+      - "1883:1883"
+    # Removemos o comando problemático e usamos configurações nativas e limpas:
+    environment:
+      - MOSQUITTO_ALLOW_ANONYMOUS=true
+    restart: always
+
+  # O Banco de Dados Comercial (PostgreSQL)
+  postgres:
+    image: postgres:latest
+    container_name: meu_banco_dados
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha_segura_123
+      POSTGRES_DB: iot_plataforma
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  # O Servidor Web e Painel (Node-RED)
+  nodered:
+    image: nodered/node-red:latest
+    container_name: meu_servidor_web
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./node_red_data:/data
+    depends_on:
+      - mosquitto
+      - postgres
+    restart: always
+
+
+
+
